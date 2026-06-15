@@ -3,165 +3,502 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>学習用ウェブ電卓 - 算数・数学の教育向けツール</title>
-
-    <meta name="description" content="小中学生の算数・数学の学習をサポートするために開発された教育向けウェブ電卓です。i-filterなどのフィルタリング環境下でも安全な学習用ツールとして利用できるよう、広告や不要な外部リンクを含んでいません。">
-    <meta name="keywords" content="電卓, 学習用, 教育向け, 算数, 数学, プログラミング教育, ICT教育, 授業用">
-
-    <meta property="og:title" content="学習用ウェブ電卓 - 算数・数学の教育向けツール">
-    <meta property="og:description" content="児童・生徒の学習をサポートする、安全でシンプルなウェブ電卓です。">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://example.com/calculator.html">
-    <meta property="og:image" content="https://example.com/ogp-image.png">
-    <meta property="og:site_name" content="教育向けウェブツール">
-
+    <title>EduCalc Pro - Advanced Scientific Calculator</title>
+    <meta name="description" content="高機能、高精度なウェブ関数電卓。履歴機能、メモリ機能、科学演算を搭載。">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <style>
+        :root {
+            --bg-color: #0f172a;
+            --calc-bg: #1e293b;
+            --screen-bg: #020617;
+            --btn-num: #334155;
+            --btn-num-hover: #475569;
+            --btn-op: #0ea5e9;
+            --btn-op-hover: #38bdf8;
+            --btn-sci: #0f172a;
+            --btn-sci-hover: #1e293b;
+            --btn-clear: #f43f5e;
+            --btn-mem: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --accent: #38bdf8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
         body {
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            background-color: #f0f8ff; /* 学習に集中しやすい落ち着いた配色 */
-            margin: 0;
-        }
-        .calculator {
-            background-color: #ffffff;
+            min-height: 100vh;
             padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            width: 300px;
-            text-align: center;
         }
-        h1 {
-            font-size: 16px;
-            color: #333;
-            margin-top: 0;
-            margin-bottom: 15px;
-        }
-        .display {
+
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 900px;
             width: 100%;
-            height: 50px;
-            background-color: #e9ecef;
-            border: none;
+            height: 650px;
+        }
+
+        /* Calculator Styling */
+        .calculator {
+            background-color: var(--calc-bg);
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            width: 420px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .screen {
+            background-color: var(--screen-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
             text-align: right;
-            padding: 10px;
-            font-size: 24px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            box-sizing: border-box;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 130px;
+            overflow: hidden;
         }
-        .buttons {
+
+        .history-expr {
+            color: var(--text-sub);
+            font-size: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 20px;
+        }
+
+        .main-display {
+            color: var(--accent);
+            font-size: 42px;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none; /* Firefox */
+        }
+        .main-display::-webkit-scrollbar { display: none; } /* Chrome */
+
+        .memory-indicator {
+            position: absolute;
+            font-size: 12px;
+            color: var(--btn-mem);
+            top: 50px;
+            left: 50px;
+        }
+
+        .keypad {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            flex-grow: 1;
         }
+
         button {
-            padding: 15px;
-            font-size: 20px;
             border: none;
-            border-radius: 5px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
             cursor: pointer;
-            background-color: #f8f9fa;
-            transition: background-color 0.2s;
+            transition: all 0.15s ease;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
         }
-        button:hover { background-color: #e2e6ea; }
-        .operator { background-color: #4dabf7; color: white; }
-        .operator:hover { background-color: #3bc9db; }
-        .equals { background-color: #40c057; color: white; grid-column: span 2; }
-        .equals:hover { background-color: #51cf66; }
-        .clear { background-color: #fa5252; color: white; grid-column: span 2; }
-        .clear:hover { background-color: #ff6b6b; }
+
+        button:active { transform: scale(0.95); }
+
+        .btn-num { background-color: var(--btn-num); }
+        .btn-num:hover { background-color: var(--btn-num-hover); }
+        
+        .btn-op { background-color: var(--btn-op); color: var(--screen-bg); font-size: 24px;}
+        .btn-op:hover { background-color: var(--btn-op-hover); }
+        
+        .btn-sci { background-color: var(--btn-sci); color: var(--text-sub); font-size: 15px; border: 1px solid rgba(255,255,255,0.05);}
+        .btn-sci:hover { background-color: var(--btn-sci-hover); color: var(--text-main); }
+        
+        .btn-mem { background-color: transparent; color: var(--btn-mem); font-size: 14px; border: 1px solid var(--btn-mem); }
+        .btn-mem:hover { background-color: rgba(139, 92, 246, 0.2); }
+        
+        .btn-clear { background-color: transparent; color: var(--btn-clear); border: 1px solid var(--btn-clear); }
+        .btn-clear:hover { background-color: rgba(244, 63, 94, 0.2); }
+
+        .btn-eq { background-color: #10b981; color: var(--screen-bg); font-size: 24px; grid-column: span 1; }
+        .btn-eq:hover { background-color: #34d399; }
+
+        .btn-zero { grid-column: span 2; }
+
+        /* History Panel Styling */
+        .history-panel {
+            background-color: var(--calc-bg);
+            border-radius: 30px;
+            padding: 25px;
+            width: 380px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--text-sub);
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .history-header h3 { font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        
+        .clear-history {
+            background: none; border: none; color: var(--text-sub); font-size: 14px; cursor: pointer;
+        }
+        .clear-history:hover { color: var(--btn-clear); }
+
+        .history-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-right: 10px;
+        }
+        
+        .history-list::-webkit-scrollbar { width: 6px; }
+        .history-list::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        .history-list::-webkit-scrollbar-thumb { background: var(--btn-num); border-radius: 10px; }
+
+        .history-item {
+            background-color: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: right;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+        }
+        .history-item:hover { background-color: rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.1); }
+        
+        .hist-calc { color: var(--text-sub); font-size: 14px; font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; }
+        .hist-res { color: var(--text-main); font-size: 20px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            body { align-items: flex-start; }
+            .container { flex-direction: column; height: auto; align-items: center; }
+            .history-panel { height: 400px; width: 420px; }
+        }
     </style>
 </head>
 <body>
 
-<div class="calculator">
-    <h1>学習用ウェブ電卓</h1>
-    <input type="text" class="display" id="display" disabled>
-    <div class="buttons">
-        <button class="clear" onclick="clearDisplay()">C</button>
-        <button class="operator" onclick="setOperator('/')">÷</button>
-        <button class="operator" onclick="setOperator('*')">×</button>
+<div class="container">
+    <div class="calculator">
+        <span class="memory-indicator" id="mem-indicator"></span>
+        <div class="screen">
+            <div class="history-expr" id="display-hist"></div>
+            <div class="main-display" id="display-main">0</div>
+        </div>
         
-        <button onclick="appendNumber('7')">7</button>
-        <button onclick="appendNumber('8')">8</button>
-        <button onclick="appendNumber('9')">9</button>
-        <button class="operator" onclick="setOperator('-')">-</button>
-        
-        <button onclick="appendNumber('4')">4</button>
-        <button onclick="appendNumber('5')">5</button>
-        <button onclick="appendNumber('6')">6</button>
-        <button class="operator" onclick="setOperator('+')">+</button>
-        
-        <button onclick="appendNumber('1')">1</button>
-        <button onclick="appendNumber('2')">2</button>
-        <button onclick="appendNumber('3')">3</button>
-        <button class="equals" onclick="calculate()">=</button>
-        
-        <button onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
-        <button onclick="appendNumber('.')">.</button>
+        <div class="keypad">
+            <button class="btn-mem" onclick="memClear()">MC</button>
+            <button class="btn-mem" onclick="memRecall()">MR</button>
+            <button class="btn-mem" onclick="memSub()">M-</button>
+            <button class="btn-mem" onclick="memAdd()">M+</button>
+            <button class="btn-clear" onclick="clearEntry()">CE</button>
+
+            <button class="btn-sci" onclick="sciFunc('sin')">sin</button>
+            <button class="btn-sci" onclick="sciFunc('cos')">cos</button>
+            <button class="btn-sci" onclick="sciFunc('tan')">tan</button>
+            <button class="btn-sci" onclick="sciFunc('fact')">n!</button>
+            <button class="btn-clear" onclick="clearAll()">C</button>
+
+            <button class="btn-sci" onclick="sciFunc('log')">log</button>
+            <button class="btn-sci" onclick="sciFunc('sqrt')">√</button>
+            <button class="btn-sci" onclick="sciFunc('pow')">xʸ</button>
+            <button class="btn-sci" onclick="sciFunc('inv')">1/x</button>
+            <button class="btn-op" onclick="setOp('/')">÷</button>
+
+            <button class="btn-sci" onclick="press('Math.PI')">π</button>
+            <button class="btn-num" onclick="press('7')">7</button>
+            <button class="btn-num" onclick="press('8')">8</button>
+            <button class="btn-num" onclick="press('9')">9</button>
+            <button class="btn-op" onclick="setOp('*')">×</button>
+
+            <button class="btn-sci" onclick="sciFunc('percent')">%</button>
+            <button class="btn-num" onclick="press('4')">4</button>
+            <button class="btn-num" onclick="press('5')">5</button>
+            <button class="btn-num" onclick="press('6')">6</button>
+            <button class="btn-op" onclick="setOp('-')">−</button>
+
+            <button class="btn-sci" onclick="sciFunc('frac')">a/b</button>
+            <button class="btn-num" onclick="press('1')">1</button>
+            <button class="btn-num" onclick="press('2')">2</button>
+            <button class="btn-num" onclick="press('3')">3</button>
+            <button class="btn-op" onclick="setOp('+')">+</button>
+
+            <button class="btn-sci" onclick="press('Math.E')">e</button>
+            <button class="btn-num" onclick="press('0')">0</button>
+            <button class="btn-num" onclick="press('00')">00</button>
+            <button class="btn-num" onclick="press('.')">.</button>
+            <button class="btn-eq" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <div class="history-panel">
+        <div class="history-header">
+            <h3><i class="fa-solid fa-clock-rotate-left" style="margin-right: 8px;"></i>History</h3>
+            <button class="clear-history" onclick="clearHistory()"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="history-list" id="history-list">
+            </div>
     </div>
 </div>
 
 <script>
-    const display = document.getElementById('display');
-    let currentInput = '';
-    let operator = null;
-    let previousInput = '';
+    const displayMain = document.getElementById('display-main');
+    const displayHist = document.getElementById('display-hist');
+    const historyList = document.getElementById('history-list');
+    const memIndicator = document.getElementById('mem-indicator');
 
-    function appendNumber(number) {
-        currentInput += number;
-        updateDisplay();
+    let currentVal = '0';
+    let expression = '';
+    let memory = 0;
+    let shouldResetScreen = false;
+    let isFractionMode = false;
+
+    // JavaScriptの桁数問題をカバーするためのフォーマット関数
+    function formatNumber(num) {
+        if (isNaN(num)) return "Error";
+        // 極端に大きい/小さい数は指数表記、それ以外は最大15桁程度まで丸める
+        let str = num.toString();
+        if (str.length > 15 && !str.includes('e')) {
+            str = parseFloat(num).toPrecision(15).replace(/\.?0+$/, "");
+        }
+        return str;
     }
 
-    function setOperator(op) {
-        if (currentInput === '') return;
-        if (previousInput !== '') {
-            calculate();
+    function updateScreen() {
+        // 横スクロールを常に右端に合わせる
+        displayMain.innerText = currentVal;
+        displayMain.scrollLeft = displayMain.scrollWidth;
+        displayHist.innerText = expression;
+        
+        if (memory !== 0) {
+            memIndicator.innerText = "M";
+        } else {
+            memIndicator.innerText = "";
         }
-        operator = op;
-        previousInput = currentInput;
-        currentInput = '';
+    }
+
+    function press(val) {
+        if (shouldResetScreen) {
+            currentVal = '';
+            shouldResetScreen = false;
+        }
+
+        if (val === 'Math.PI') {
+            currentVal = Math.PI.toString();
+            shouldResetScreen = true;
+        } else if (val === 'Math.E') {
+            currentVal = Math.E.toString();
+            shouldResetScreen = true;
+        } else {
+            if (currentVal === '0' && val !== '.') {
+                currentVal = val;
+            } else {
+                // 文字数制限 (約20桁まで入力可能とする)
+                if(currentVal.length < 20) {
+                    currentVal += val;
+                }
+            }
+        }
+        updateScreen();
+    }
+
+    function setOp(op) {
+        if (currentVal === 'Error') return;
+        
+        // 分数モードの処理 (a/bボタンが押された後)
+        if(isFractionMode) {
+            expression += currentVal + ') ' + op + ' ';
+            isFractionMode = false;
+        } else {
+            expression += currentVal + ' ' + op + ' ';
+        }
+        
+        shouldResetScreen = true;
+        updateScreen();
     }
 
     function calculate() {
-        let result;
-        const prev = parseFloat(previousInput);
-        const current = parseFloat(currentInput);
-        if (isNaN(prev) || isNaN(current)) return;
+        if (expression === '' && !isFractionMode) return;
+        
+        let fullExpr = expression + currentVal;
+        if(isFractionMode) {
+            fullExpr = expression + currentVal + ')';
+            isFractionMode = false;
+        }
 
-        switch (operator) {
-            case '+': result = prev + current; break;
-            case '-': result = prev - current; break;
-            case '*': result = prev * current; break;
-            case '/': 
-                if (current === 0) {
-                    alert("0で割ることはできません。");
-                    clearDisplay();
+        try {
+            // セキュリティ対策のためevalは使用せず、Functionコンストラクタを利用
+            // ÷と×をJSの演算子に変換して計算
+            let calcStr = fullExpr.replace(/÷/g, '/').replace(/×/g, '*').replace(/−/g, '-');
+            let result = new Function('return ' + calcStr)();
+            
+            let formattedResult = formatNumber(result);
+            
+            addHistory(fullExpr, formattedResult);
+            
+            currentVal = formattedResult.toString();
+            expression = '';
+            shouldResetScreen = true;
+            updateScreen();
+        } catch (e) {
+            currentVal = 'Error';
+            expression = '';
+            updateScreen();
+        }
+    }
+
+    function sciFunc(func) {
+        if (currentVal === 'Error') return;
+        let num = parseFloat(currentVal);
+        let res = 0;
+        let logExpr = "";
+
+        switch (func) {
+            case 'sin': res = Math.sin(num); logExpr = `sin(${num})`; break;
+            case 'cos': res = Math.cos(num); logExpr = `cos(${num})`; break;
+            case 'tan': res = Math.tan(num); logExpr = `tan(${num})`; break;
+            case 'log': res = Math.log10(num); logExpr = `log(${num})`; break;
+            case 'sqrt': res = Math.sqrt(num); logExpr = `√${num}`; break;
+            case 'inv': res = 1 / num; logExpr = `1/(${num})`; break;
+            case 'percent': res = num / 100; logExpr = `${num}%`; break;
+            case 'pow': 
+                expression += currentVal + ' ** '; 
+                shouldResetScreen = true; 
+                updateScreen();
+                return;
+            case 'frac': // 簡易的な分数入力モード
+                expression += '(' + currentVal + ' / ';
+                isFractionMode = true;
+                shouldResetScreen = true;
+                updateScreen();
+                return;
+            case 'fact':
+                if (num < 0 || !Number.isInteger(num)) {
+                    currentVal = "Error";
+                    updateScreen();
                     return;
                 }
-                result = prev / current; 
+                res = 1;
+                for (let i = 2; i <= num; i++) res *= i;
+                logExpr = `${num}!`;
                 break;
-            default: return;
         }
-        currentInput = result.toString();
-        operator = null;
-        previousInput = '';
-        updateDisplay();
+
+        res = formatNumber(res);
+        addHistory(logExpr, res);
+        currentVal = res.toString();
+        shouldResetScreen = true;
+        updateScreen();
     }
 
-    function clearDisplay() {
-        currentInput = '';
-        operator = null;
-        previousInput = '';
-        updateDisplay();
+    // --- メモリ機能 ---
+    function memAdd() {
+        memory += parseFloat(currentVal) || 0;
+        shouldResetScreen = true;
+        updateScreen();
+    }
+    function memSub() {
+        memory -= parseFloat(currentVal) || 0;
+        shouldResetScreen = true;
+        updateScreen();
+    }
+    function memRecall() {
+        currentVal = memory.toString();
+        shouldResetScreen = true;
+        updateScreen();
+    }
+    function memClear() {
+        memory = 0;
+        updateScreen();
     }
 
-    function updateDisplay() {
-        display.value = currentInput;
+    // --- クリア機能 ---
+    function clearEntry() {
+        currentVal = '0';
+        updateScreen();
     }
+    function clearAll() {
+        currentVal = '0';
+        expression = '';
+        isFractionMode = false;
+        updateScreen();
+    }
+
+    // --- 履歴機能 ---
+    function addHistory(expr, result) {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        // 表示用に ** を ^ に戻す
+        let displayExpr = expr.replace(/\*\*/g, '^');
+        item.innerHTML = `<div class="hist-calc">${displayExpr} =</div><div class="hist-res">${result}</div>`;
+        
+        // クリックで計算結果を呼び出し
+        item.onclick = () => {
+            currentVal = result.toString();
+            shouldResetScreen = true;
+            updateScreen();
+        };
+
+        historyList.prepend(item);
+    }
+
+    function clearHistory() {
+        historyList.innerHTML = '';
+    }
+    
+    // キーボード入力対応
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        if (/[0-9\.]/.test(key)) press(key);
+        else if (key === '+' || key === '-' || key === '*' || key === '/') {
+            e.preventDefault(); // 検索バーなどに飛ぶのを防ぐ
+            setOp(key);
+        }
+        else if (key === 'Enter' || key === '=') {
+            e.preventDefault();
+            calculate();
+        }
+        else if (key === 'Backspace') {
+            if(currentVal.length > 1) currentVal = currentVal.slice(0, -1);
+            else currentVal = '0';
+            updateScreen();
+        }
+        else if (key === 'Escape') clearAll();
+    });
+
 </script>
-
 </body>
 </html>
