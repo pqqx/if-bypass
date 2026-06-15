@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学習用ウェブ電卓 - 算数・数学の教育向けツール</title>
+
+    <meta name="description" content="小中学生の算数・数学の学習をサポートするために開発された教育向けウェブ電卓です。i-filterなどのフィルタリング環境下でも安全な学習用ツールとして利用できるよう、広告や不要な外部リンクを含んでいません。">
+    <meta name="keywords" content="電卓, 学習用, 教育向け, 算数, 数学, プログラミング教育, ICT教育, 授業用">
+
+    <meta property="og:title" content="学習用ウェブ電卓 - 算数・数学の教育向けツール">
+    <meta property="og:description" content="児童・生徒の学習をサポートする、安全でシンプルなウェブ電卓です。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://example.com/calculator.html">
+    <meta property="og:image" content="https://example.com/ogp-image.png">
+    <meta property="og:site_name" content="教育向けウェブツール">
+
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f8ff; /* 学習に集中しやすい落ち着いた配色 */
+            margin: 0;
+        }
+        .calculator {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 300px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 16px;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .display {
+            width: 100%;
+            height: 50px;
+            background-color: #e9ecef;
+            border: none;
+            text-align: right;
+            padding: 10px;
+            font-size: 24px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            padding: 15px;
+            font-size: 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            transition: background-color 0.2s;
+        }
+        button:hover { background-color: #e2e6ea; }
+        .operator { background-color: #4dabf7; color: white; }
+        .operator:hover { background-color: #3bc9db; }
+        .equals { background-color: #40c057; color: white; grid-column: span 2; }
+        .equals:hover { background-color: #51cf66; }
+        .clear { background-color: #fa5252; color: white; grid-column: span 2; }
+        .clear:hover { background-color: #ff6b6b; }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h1>学習用ウェブ電卓</h1>
+    <input type="text" class="display" id="display" disabled>
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="operator" onclick="setOperator('/')">÷</button>
+        <button class="operator" onclick="setOperator('*')">×</button>
+        
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="setOperator('-')">-</button>
+        
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="setOperator('+')">+</button>
+        
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="equals" onclick="calculate()">=</button>
+        
+        <button onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+        <button onclick="appendNumber('.')">.</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    let currentInput = '';
+    let operator = null;
+    let previousInput = '';
+
+    function appendNumber(number) {
+        currentInput += number;
+        updateDisplay();
+    }
+
+    function setOperator(op) {
+        if (currentInput === '') return;
+        if (previousInput !== '') {
+            calculate();
+        }
+        operator = op;
+        previousInput = currentInput;
+        currentInput = '';
+    }
+
+    function calculate() {
+        let result;
+        const prev = parseFloat(previousInput);
+        const current = parseFloat(currentInput);
+        if (isNaN(prev) || isNaN(current)) return;
+
+        switch (operator) {
+            case '+': result = prev + current; break;
+            case '-': result = prev - current; break;
+            case '*': result = prev * current; break;
+            case '/': 
+                if (current === 0) {
+                    alert("0で割ることはできません。");
+                    clearDisplay();
+                    return;
+                }
+                result = prev / current; 
+                break;
+            default: return;
+        }
+        currentInput = result.toString();
+        operator = null;
+        previousInput = '';
+        updateDisplay();
+    }
+
+    function clearDisplay() {
+        currentInput = '';
+        operator = null;
+        previousInput = '';
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        display.value = currentInput;
+    }
+</script>
+
+</body>
+</html>
